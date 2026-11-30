@@ -113,19 +113,18 @@ ivandev/
 
 ## 5. Arquitectura y flujo de datos
 
-| Dimensión | Valor |
-| :--- | :--- |
-| **Tipo de aplicación** | SPA React (Vite) + Edge BFF (Hono) |
-| **Arquitectura** | SPA + BFF |
-| **Modelo de datos** | Sin DB; contacto → Resend; tema en Zustand |
-| **Renderizado** | CSR (SPA) |
-| **Estado** | Zustand |
-| **i18n** | Paraglide (`es`/`en`) |
-| **Auth** | No aplica (público) |
-| **Rate limiting** | No aplica (Turnstile) |
-| **Validación** | Zod |
-| **Migraciones** | No aplica (sin DB) |
-
+| Dimensión              | Valor                                      |
+| :--------------------- | :----------------------------------------- |
+| **Tipo de aplicación** | SPA React (Vite) + Edge BFF (Hono)         |
+| **Arquitectura**       | SPA + BFF                                  |
+| **Modelo de datos**    | Sin DB; contacto → Resend; tema en Zustand |
+| **Renderizado**        | CSR (SPA)                                  |
+| **Estado**             | Zustand                                    |
+| **i18n**               | Paraglide (`es`/`en`)                      |
+| **Auth**               | No aplica (público)                        |
+| **Rate limiting**      | No aplica (Turnstile)                      |
+| **Validación**         | Zod                                        |
+| **Migraciones**        | No aplica (sin DB)                         |
 - **Frontend:** SPA React 19 servida por Vite; React Router resuelve las rutas localizadas (`/`, `/es`, legales y 404). Las secciones de la única página se navegan por anclas derivadas de `SECCIONES`.
 - **Estado y navegación:** el tema persiste en un slice de Zustand; el Header aplica scroll-spy y `LocaleSync` mantiene sincronizado el idioma.
 - **Backend Edge:** `functions/api/[[route]].ts` monta Hono y expone `POST /api/contact`. El handler valida el cuerpo con `ContactSchema` (Zod), verifica el token de Turnstile mediante `turnstileService` y envía el correo con Resend a través de `emailService`.
