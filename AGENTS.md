@@ -37,6 +37,8 @@ Las anclas se derivan de una sola fuente: `SECCIONES` en `src/i18n/navigation.ts
 
 ## 2. Antes de tocar código
 
+- Lee `docs/diseno-y-arquitectura.md`: arquitectura, capas, flujos y reglas.
+
 **CodeGraph** (índice de símbolos del repo): usa `codegraph_explore` (`query`, `maxFiles`, `projectPath`) antes de un grep masivo o de leer varios archivos; devuelve fuente verbatim, rutas de llamada e impacto.
 
 - `codegraph sync /home/ivan/software-dev/ivandev` tras editar, pull o cambiar de rama (incremental, uso normal).
@@ -110,6 +112,19 @@ ivandev/
 ```
 
 ## 5. Arquitectura y flujo de datos
+
+| Dimensión | Valor |
+| :--- | :--- |
+| **Tipo de aplicación** | SPA React (Vite) + Edge BFF (Hono) |
+| **Arquitectura** | SPA + BFF |
+| **Modelo de datos** | Sin DB; contacto → Resend; tema en Zustand |
+| **Renderizado** | CSR (SPA) |
+| **Estado** | Zustand |
+| **i18n** | Paraglide (`es`/`en`) |
+| **Auth** | No aplica (público) |
+| **Rate limiting** | No aplica (Turnstile) |
+| **Validación** | Zod |
+| **Migraciones** | No aplica (sin DB) |
 
 - **Frontend:** SPA React 19 servida por Vite; React Router resuelve las rutas localizadas (`/`, `/es`, legales y 404). Las secciones de la única página se navegan por anclas derivadas de `SECCIONES`.
 - **Estado y navegación:** el tema persiste en un slice de Zustand; el Header aplica scroll-spy y `LocaleSync` mantiene sincronizado el idioma.
@@ -213,7 +228,8 @@ bun run test:coverage
 
 ## 10. CI/CD
 
-Pipeline en GitHub Actions (`.github/workflows/ci-cd.yml`), con la acción compuesta `.github/actions/setup` para inicializar Bun y dependencias:
-
-- `lint` (`bun run check`), tests con cobertura (`bun run test:coverage`) y `build`.
-- `deploy` a Cloudflare Pages cuando el cambio llega a `main`.
+- **Disparadores:** `push` y `pull_request` a `main`/`develop`; `concurrency` con cancelación de ejecuciones previas.
+- **Jobs (`.github/workflows/ci-cd.yml`):** `lint` → `test` (cobertura) → `build` → `deploy`.
+  - `deploy` publica en **Cloudflare Pages** (`wrangler pages deploy dist/ --project-name=portafolio-web --branch=main`) solo en `push` a `main` y con todo verde.
+- **Setup:** composite `.github/actions/setup` para inicializar Bun y dependencias.
+- **Escaneo de secretos:** `gitleaks` (workflow reutilizable `ivndv/.github`).
